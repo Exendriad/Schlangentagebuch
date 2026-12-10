@@ -744,7 +744,7 @@ document.addEventListener("submit",async e=>{if(e.target.id!=="td-form")return;e
   const i=$("#td-text");if(i){i.focus()}toast("To-do hinzugefügt")});
 function foot(){
   const m=store.mode==="shared"?"Gespeichert in deinem Schlangenbuch. Alle Geräte, auf denen du angemeldet bist, sehen dieselben Daten.":store.mode==="local"?"Gespeichert nur in diesem Browser auf diesem Gerät. Auf iPhone und iPad über Teilen → „Zum Home-Bildschirm“ hinzufügen, sonst kann Safari die Daten nach einigen Wochen ohne Nutzung löschen.":"Speicher ist hier nicht verfügbar. Einträge gehen beim Schließen verloren.";
-  return `<p class="notice">${m}</p>`;
+  return `<p class="notice">${m}<br><span style="opacity:.7">Version 19 · Weihnachten</span></p>`;
 }
 let showAll={f:false,s:false};
 function detailView(s){
@@ -946,7 +946,10 @@ const SEASONS={
 const DAYS=[["Sonntag","Schuppen","scales"],["Montag","Dornen","thorns"],["Dienstag","Spiralen","spirals"],["Mittwoch","Streifen","stripes"],["Donnerstag","Spinnweben","web"],["Freitag","Blutstropfen","drips"],["Samstag","Nähte","stitches"]];
 const STYLES={weihnachten:{name:"Weihnachten",dark:true,bg:"#0C2A1F"},oldschool:{name:"Old School",dark:false,bg:"#EADBB8"},blackwork:{name:"Blackwork",dark:false,bg:"#F2F0EB"},totenkopf:{name:"Totenköpfe",dark:false,bg:"#E4DAC6"},friedhof:{name:"Friedhof",dark:true,bg:"#0F1313"},spinnen:{name:"Spinnennest",dark:true,bg:"#0E0C11"},flash:{name:"Horror-Flash",dark:false,bg:"#141114"},kerzen:{name:"Kerzenschein",dark:true,bg:"#140D0A"},horror:{name:"Horrorfilm",dark:true,bg:"#0B0A09"}};
 const seasonOf=d=>{const m=d.getMonth();return m<=1||m===11?"winter":m<=4?"fruehling":m<=7?"sommer":"herbst"};
+const isXmas0=d=>(d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6);
 let themePin=null;try{themePin=JSON.parse(localStorage.getItem("sb-theme")||"null")}catch(e){}
+/* einmal pro Weihnachtszeit: festgehaltenes Design auf automatisch (= Weihnachten) zurücksetzen; danach gilt wieder ihre Wahl */
+let xmasSwitched=false;try{const d=new Date(),k="sb-xmas-"+(d.getMonth()===0?d.getFullYear()-1:d.getFullYear());if(isXmas0(d)&&!localStorage.getItem(k)){localStorage.setItem(k,"1");if(themePin&&!(themePin.style==="weihnachten")){themePin=null;localStorage.removeItem("sb-theme");xmasSwitched=true}}}catch(e){}
 const isXmas=d=>(d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6);
 function currentTheme(){const d=new Date();const st=themePin&&themePin.style&&STYLES[themePin.style]?themePin.style:(!themePin&&isXmas(d)?"weihnachten":"");return{style:st,season:(themePin&&themePin.season)||seasonOf(d),day:themePin&&themePin.day!=null?themePin.day:d.getDay()}}
 function themeLabel(){const th=currentTheme(),S0=SEASONS[th.season],D=DAYS[th.day];return th.style?`${STYLES[th.style].name} · ${themePin?"fest":"automatisch"}`:`${S0.mood} · ${D[1]}${themePin?" · fest":""}`}
@@ -991,6 +994,7 @@ let lastDay=new Date().getDate();setInterval(()=>{const d=new Date().getDate();i
   if(!store){try{if(!window.indexedDB)throw 0;store=localStore();await store.start()}catch(e){store=memoryStore()}}
   else await store.start();
   ready=true;render();
+  if(xmasSwitched)setTimeout(()=>toast("Frohe Weihnachten! Das Design ist jetzt weihnachtlich. Ändern kannst du es unter „Design“."),2600);
 })();
 })();
 </script>
